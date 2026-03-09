@@ -1,4 +1,5 @@
 import logging
+from pathlib import Path
 
 import joblib
 import pandas as pd
@@ -72,7 +73,8 @@ class FPLDecisionEngine:
     def __init__(self, model_path: str = "model.pkl") -> None:
         self.data_service = LiveDataService()
         self.data_service.start_auto_refresh()
-        self.model = joblib.load(model_path)
+        self._model_path = model_path
+        self.model = joblib.load(model_path) if Path(model_path).exists() else None
         self.simulator = MonteCarloSimulator(num_simulations=1000)
 
     # ------------------------------------------------------------------
@@ -174,6 +176,11 @@ class FPLDecisionEngine:
 
     def predict_player_points(self, player_df: pd.DataFrame) -> pd.DataFrame:
         """Attach raw model predictions to a DataFrame, floored at 0."""
+        if self.model is None:
+            if Path(self._model_path).exists():
+                self.model = joblib.load(self._model_path)
+            else:
+                raise RuntimeError("Model not trained yet. Run train_model.py first.")
         df = player_df.copy()
         raw = self.model.predict(df[FEATURES])
         df["predicted_points"] = raw.clip(min=0).round(2)

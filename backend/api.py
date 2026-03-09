@@ -26,12 +26,15 @@ app = FastAPI(title="FPL AI Predictor API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(","),
+    allow_origins=os.getenv("CORS_ORIGINS", "http://localhost:5173,http://localhost:5174,http://127.0.0.1:5173,http://127.0.0.1:5174").split(","),
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-model   = joblib.load(MODEL_PATH)
+model = None
+if os.path.exists(MODEL_PATH):
+    model = joblib.load(MODEL_PATH)
+
 trainer = IncrementalTrainer()
 engine  = FPLDecisionEngine(model_path=MODEL_PATH)
 engine.data_service._trainer = trainer
@@ -201,6 +204,8 @@ def predict_team(request: TeamRequest) -> dict:
             detail=f"Missing feature data: {missing_features}",
         )
 
+    if model is None:
+        raise HTTPException(status_code=503, detail="Model not trained yet. Run train_model.py first.")
     squad_df["predicted_points"] = model.predict(squad_df[FEATURES]).round(2)
     xi_df = squad_df[squad_df["player_id"].isin(request.starting_xi)].copy()
     bench_df = squad_df[squad_df["player_id"].isin(request.bench)].copy()
