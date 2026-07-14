@@ -64,4 +64,7 @@ desktop.ini
 
 # ── Deployment ────────────────────────────────────────────────────────────────
 .vercel/
-.gcloudignore
+
+# ── Tooling caches ────────────────────────────────────────────────────────────
+.pytest_cache/
+.ruff_cache/

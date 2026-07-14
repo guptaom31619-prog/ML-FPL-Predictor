@@ -1,5 +1,5 @@
 # ============================================================================
-# FPL AI Predictor — Makefile
+# ML FPL Predictor — Makefile
 # ============================================================================
 # Usage:
 #   make           → show available targets
@@ -38,7 +38,7 @@ RESET := \033[0m
 .PHONY: help
 help:
 	@echo ""
-	@echo "$(BOLD)FPL AI Predictor$(RESET)"
+	@echo "$(BOLD)ML FPL Predictor$(RESET)"
 	@echo ""
 	@echo "  $(CYAN)make setup$(RESET)          Install all dependencies"
 	@echo "  $(CYAN)make pipeline$(RESET)       Fetch data → retrain model"

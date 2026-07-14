@@ -1,106 +1,96 @@
-# FPL AI Predictor
+# ML FPL Predictor
 
-A full-stack machine learning application that predicts Fantasy Premier League player performance, analyses your squad, and provides live gameweek strategy recommendations — captain picks, transfer advice, chip timing, and optimal starting XI.
+[![CI](https://github.com/guptaom31619-prog/ML-FPL-Predictor/actions/workflows/ci.yml/badge.svg)](https://github.com/guptaom31619-prog/ML-FPL-Predictor/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-blue.svg)](https://www.python.org/)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB.svg)](https://react.dev/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.111+-009688.svg)](https://fastapi.tiangolo.com/)
 
----
+**Demo project** — full-stack ML app for Fantasy Premier League strategy.
 
-## Features
+Predict next-gameweek player points, analyse a 15-player squad, and get captain / transfer / chip recommendations with Monte Carlo risk profiles.
 
-- **Live FPL data** — real-time player stats, fixtures, injuries, and availability from the official FPL API (auto-refreshes every 10 min)
-- **Next-GW predictions** — model trained on per-gameweek rolling averages to predict each player's upcoming gameweek points
-- **Squad analyser** — input your 15-player squad, ITB, and free transfers; get a full AI breakdown for the next gameweek
-- **Decision engine** — fixture-adjusted predictions, rotation penalties, captain + vice-captain ranking, transfer simulation, chip recommendations
-- **Wildcard / Free Hit builder** — when a chip is recommended, the AI builds the best possible 15-player squad from scratch within your budget
-- **Monte Carlo simulation** — 1,000-run team score distribution and captain haul/blank risk profiling
-- **FPL-style UI** — interactive pitch with drag-and-drop, injury flags, FDR badges, deadline countdown, fixture difficulty strip
-- **2025/26 scoring rules** — implements the latest FPL scoring (GK goals = 10 pts, goals conceded penalties, defensive contributions)
-- **Incremental learning** — SGDRegressor updates after each gameweek without full retraining
-- **CI/CD** — GitHub Actions for linting, testing, and building on every push
+> Built as a portfolio / learning demo. Run locally — not packaged as a production SaaS deploy.
 
 ---
 
-## Project Structure
+## What it does
+
+| Capability | Detail |
+|---|---|
+| **Live FPL data** | Official FPL API — players, fixtures, injuries (refreshes every 10 min) |
+| **Next-GW predictions** | Rolling-average features → LinearRegression / XGBoost / SGDRegressor |
+| **Squad analyser** | Input squad + ITB + free transfers → full AI breakdown |
+| **Decision engine** | Captain ranking, transfer simulation, chip timing, wildcard builder |
+| **Monte Carlo** | 1,000-run team score distribution + captain haul/blank risk |
+| **FPL UI** | Pitch drag-and-drop, FDR badges, deadline countdown, charts |
+| **2025/26 rules** | Updated scoring (GK goals, defensive contributions, etc.) |
+
+---
+
+## Architecture
 
 ```
-.
-├── Makefile                    # All common commands
-├── .gitignore
-├── .github/workflows/
-│   ├── ci.yml                  # Lint + test on every push/PR
-│   └── cd.yml                  # Build + validate on main/master
-│
-├── backend/
-│   ├── api.py                  # FastAPI endpoints
-│   ├── decision_engine.py      # FPL strategy engine + wildcard builder
-│   ├── live_data_service.py    # Live FPL API client with background refresh
-│   ├── validation.py           # Squad validation rules
-│   ├── scoring_engine.py       # Official FPL 2025/26 scoring rules
-│   ├── monte_carlo.py          # Monte Carlo point simulations
-│   ├── incremental_trainer.py  # Online learning (SGDRegressor)
-│   ├── data_pipeline.py        # Data fetch + feature engineering
-│   ├── train_model.py          # Full model training pipeline
+ML-FPL-Predictor/
+├── backend/                    # FastAPI + ML pipeline
+│   ├── api.py                  # REST endpoints
+│   ├── decision_engine.py      # Strategy + wildcard builder
+│   ├── live_data_service.py    # Live FPL API client
+│   ├── data_pipeline.py        # Fetch + feature engineering
+│   ├── train_model.py          # Full model training
+│   ├── incremental_trainer.py  # Online SGD updates
+│   ├── monte_carlo.py          # Point simulations
+│   ├── scoring_engine.py       # Official FPL scoring rules
+│   ├── validation.py           # Squad / formation rules
 │   ├── requirements.txt
-│   ├── .env.example
-│   └── tests/                  # 176 unit tests (16 test files)
-│
-└── frontend/
-    ├── index.html
-    ├── vite.config.js
-    ├── package.json
-    ├── .env.example
-    └── src/
-        ├── api.js              # Axios API client
-        ├── App.jsx             # Router / navigation
-        ├── main.jsx
-        ├── index.css           # Tailwind base
-        ├── pages/
-        │   ├── Home.jsx        # Landing page
-        │   ├── TeamBuilder.jsx # Squad input + player list
-        │   └── Analysis.jsx    # Full AI analysis dashboard
-        └── components/
-            ├── Pitch.jsx           # Interactive football pitch
-            ├── PredictionChart.jsx  # Predicted points bar chart
-            ├── CaptainChart.jsx     # Captain ranking chart
-            ├── ConfidenceBars.jsx   # Prediction confidence
-            ├── FixtureDifficulty.jsx# FDR badges + difficulty bars
-            ├── MonteCarloChart.jsx  # Score distribution chart
-            └── TransferImpact.jsx   # Transfer suggestion display
+│   └── tests/                  # 176 CI-safe unit tests
+├── frontend/                   # React 19 + Vite + Tailwind
+│   └── src/
+│       ├── pages/              # Home, TeamBuilder, Analysis
+│       ├── components/         # Pitch, charts, FDR, transfers
+│       └── api.js              # Axios client
+├── .github/workflows/ci.yml    # Lint + test + build on every push
+├── Makefile
+├── LICENSE
+└── README.md
 ```
+
+**Flow:** Live FPL data → features → model predict → decision engine → Monte Carlo → React dashboard.
 
 ---
 
-## Quick Start
+## Quick start
 
 ### Prerequisites
 
-- Python 3.11+
-- Node.js 20+
-- macOS: `brew install libomp` (XGBoost dependency)
+- Python **3.11+**
+- Node.js **20+**
+- macOS (XGBoost): `brew install libomp`
 
-### 1. Clone and install
+### Install
 
 ```bash
-git clone https://github.com/your-username/fpl-ai-predictor.git
-cd fpl-ai-predictor
+git clone https://github.com/guptaom31619-prog/ML-FPL-Predictor.git
+cd ML-FPL-Predictor
 make setup
 ```
 
-### 2. Configure environment
+### Configure
 
 ```bash
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env.local
 ```
 
-### 3. Fetch data and train model
+### Train model
 
 ```bash
 make pipeline
 ```
 
-This fetches live FPL data and trains the prediction model. Takes ~2 minutes.
+Fetches live FPL data and trains the prediction model (~2 min).
 
-### 4. Start the application
+### Run
 
 ```bash
 make dev
@@ -110,39 +100,38 @@ make dev
 |---------|-----|
 | Frontend | http://localhost:5173 |
 | Backend API | http://127.0.0.1:8000 |
-| API docs (Swagger) | http://127.0.0.1:8000/docs |
+| Swagger docs | http://127.0.0.1:8000/docs |
 
 ---
 
-## Makefile Commands
+## Makefile
 
 | Command | Description |
 |---------|-------------|
-| `make setup` | Install all Python + Node dependencies |
+| `make setup` | Install Python + Node dependencies |
 | `make pipeline` | Fetch FPL data + train model |
-| `make dev` | Start backend + frontend together |
-| `make backend` | Start FastAPI server only |
-| `make frontend` | Start Vite dev server only |
-| `make test` | Run 176 unit tests (CI-safe, no model needed) |
-| `make test-all` | Run ALL tests including integration tests |
-| `make lint` | Lint Python code with ruff |
-| `make build-frontend` | Production frontend build |
-| `make clean` | Remove generated model, datasets, and dist |
-| `make all` | Full cold start: setup + pipeline + dev |
+| `make dev` | Start backend + frontend |
+| `make backend` | FastAPI only (`:8000`) |
+| `make frontend` | Vite only (`:5173`) |
+| `make test` | CI-safe unit tests (176) |
+| `make test-all` | All tests (needs `model.pkl` + network) |
+| `make lint` | Ruff lint |
+| `make build-frontend` | Production Vite build |
+| `make clean` | Remove generated model / datasets / dist |
 
 ---
 
-## API Endpoints
+## API
 
 | Method | Path | Description |
 |--------|------|-------------|
 | `GET` | `/health` | Health check |
-| `GET` | `/status` | Current GW, deadline, fixtures, teams |
-| `GET` | `/players` | All players with live stats, injuries, news |
+| `GET` | `/status` | Current GW, deadline, fixtures |
+| `GET` | `/players` | Live player stats + injuries |
 | `POST` | `/analyze-squad` | Full AI analysis for a 15-player squad |
-| `POST` | `/optimize-team` | Strategy report (captains, transfers, chips, Monte Carlo) |
+| `POST` | `/optimize-team` | Captains, transfers, chips, Monte Carlo |
 
-### POST /analyze-squad
+### Example — `POST /analyze-squad`
 
 ```json
 {
@@ -153,78 +142,42 @@ make dev
 }
 ```
 
-Returns: optimal starting XI, bench order, captain + vice-captain, transfer suggestion, chip recommendation, Monte Carlo distribution, fixture difficulty, and (if wildcard/free-hit is recommended) a full replacement squad.
+Returns starting XI, bench order, captain / vice, transfer suggestion, chip recommendation, Monte Carlo distribution, and (when relevant) a full wildcard / free-hit squad.
 
 ---
 
-## CI/CD
+## Tech stack
 
-GitHub Actions workflows run automatically:
-
-- **CI** (`ci.yml`) — every push/PR: ruff lint + 176 pytest unit tests + frontend build
-- **CD** (`cd.yml`) — on `main`/`master`: full build + test + frontend artifact upload
-
----
-
-## Deployment
-
-### Environment Variables
-
-| Variable | Where | Description |
-|----------|-------|-------------|
-| `VITE_API_BASE_URL` | Frontend `.env.local` | Backend API URL |
-| `PORT` | Backend `.env` | FastAPI server port (default: 8000) |
-| `CORS_ORIGINS` | Backend `.env` | Allowed frontend origins (comma-separated) |
-
-### Vercel (frontend)
-
-1. Connect GitHub repo to Vercel
-2. Set root directory to `frontend`
-3. Set `VITE_API_BASE_URL` in Vercel → Settings → Environment Variables
-4. Framework preset: **Vite** — build command `npm run build`, output dir `dist`
-
-### GCP Cloud Run (backend)
-
-```bash
-# Train model locally first
-make pipeline
-
-# Deploy
-gcloud run deploy fpl-api \
-  --source backend/ \
-  --region europe-west2 \
-  --allow-unauthenticated \
-  --set-env-vars CORS_ORIGINS=https://your-app.vercel.app
-```
-
-> `model.pkl` and CSV datasets are excluded from git. Run `make pipeline` locally and include generated files in your Docker image or mount via Cloud Storage.
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|------------|
-| ML | scikit-learn (LinearRegression, SGDRegressor), XGBoost |
+| Layer | Tech |
+|-------|------|
+| ML | scikit-learn, XGBoost, SGDRegressor (incremental) |
 | Backend | FastAPI, uvicorn, pandas, numpy, joblib |
-| Live data | FPL official API (bootstrap-static, fixtures, element-summary) |
+| Data | Official FPL API |
 | Frontend | React 19, Vite, Tailwind CSS v4, Recharts, Axios |
-| Drag & drop | @hello-pangea/dnd |
-| CI/CD | GitHub Actions |
-| Testing | pytest (176 tests), unittest.mock |
+| Drag & drop | `@hello-pangea/dnd` |
+| CI | GitHub Actions — ruff, pytest, ESLint, Vite build |
+| Tests | pytest — 176 unit tests |
 
 ---
 
-## Security
+## CI
 
-- `.env` files are in `.gitignore` — never committed to version control
-- `model.pkl`, `sgd_model.pkl`, all `.csv` datasets are gitignored
-- No hardcoded API keys, secrets, or credentials anywhere in source code
-- Frontend only exposes `VITE_`-prefixed env vars to the browser (Vite built-in protection)
-- The only external API used is the public FPL API (no authentication required)
+On every push / PR to `main`:
+
+1. **Backend** — ruff lint + unit tests  
+2. **Frontend** — ESLint + production build  
+3. **Structure** — critical files present  
+
+---
+
+## Notes
+
+- `model.pkl`, `*.csv` datasets, and `.env` files are gitignored — generate them with `make pipeline`
+- No API keys required — uses the public FPL API only
+- Integration tests that need a trained model / live network are excluded from CI (`make test-all` locally)
 
 ---
 
 ## License
 
-MIT
+MIT © Om Gupta

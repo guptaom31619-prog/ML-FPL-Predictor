@@ -34,13 +34,35 @@ const POS_BG = {
   FWD: "bg-rose-500 text-white",
 };
 
-function load(key, fb) { try { const v = localStorage.getItem(key); return v != null ? JSON.parse(v) : fb; } catch { return fb; } }
-function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} }
+function load(key, fb) {
+  try {
+    const v = localStorage.getItem(key);
+    return v != null ? JSON.parse(v) : fb;
+  } catch {
+    return fb;
+  }
+}
+
+function save(key, v) {
+  try {
+    localStorage.setItem(key, JSON.stringify(v));
+  } catch {
+    // Ignore quota / private-mode write failures
+  }
+}
 
 function DeadlineCountdown({ deadline }) {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
-  if (!deadline) return null;
+  const [now, setNow] = useState(null);
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    const immediate = setTimeout(tick, 0);
+    const t = setInterval(tick, 1000);
+    return () => {
+      clearTimeout(immediate);
+      clearInterval(t);
+    };
+  }, []);
+  if (!deadline || now == null) return null;
   const diff = new Date(deadline).getTime() - now;
   if (diff <= 0) return <span className="text-red-400 font-bold text-xs">DEADLINE PASSED</span>;
   const d = Math.floor(diff / 86400000);

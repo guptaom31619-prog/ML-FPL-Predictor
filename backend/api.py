@@ -22,7 +22,7 @@ FEATURES = [
     "fixture_difficulty", "games_in_next_gw", "is_home",
 ]
 
-app = FastAPI(title="FPL AI Predictor API")
+app = FastAPI(title="ML FPL Predictor API")
 
 app.add_middleware(
     CORSMiddleware,

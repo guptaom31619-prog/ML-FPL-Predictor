@@ -2,12 +2,15 @@ name: CI
 
 on:
   push:
-    branches: ["**"]
+    branches: [main, master]
   pull_request:
-    branches: ["**"]
+    branches: [main, master]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  # ── Backend ────────────────────────────────────────────────────────────────
   backend:
     name: Backend — lint & test
     runs-on: ubuntu-latest
@@ -17,11 +20,9 @@ jobs:
         working-directory: backend
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: pip
@@ -30,10 +31,10 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt pytest ruff
 
-      - name: Lint (ruff)
+      - name: Ruff lint
         run: ruff check . --select E,F,W,I --ignore E501
 
-      - name: Run unit tests
+      - name: Unit tests
         run: |
           pytest tests/ -v --tb=short \
             --ignore=tests/test_model_prediction.py \
@@ -41,9 +42,8 @@ jobs:
             --ignore=tests/test_decision_engine.py \
             --ignore=tests/test_api.py
 
-  # ── Frontend ───────────────────────────────────────────────────────────────
   frontend:
-    name: Frontend — install & build
+    name: Frontend — lint & build
     runs-on: ubuntu-latest
 
     defaults:
@@ -51,11 +51,9 @@ jobs:
         working-directory: frontend
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Node
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: "20"
           cache: npm
@@ -64,5 +62,57 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build
-        run: npm run build
+      - name: ESLint
+        run: npx eslint src/ --max-warnings=0
+
+      - name: Production build
+        run: CI=true npm run build
+
+  structure:
+    name: Structure
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify critical files
+        run: |
+          files=(
+            README.md
+            LICENSE
+            Makefile
+            .gitignore
+            backend/api.py
+            backend/decision_engine.py
+            backend/live_data_service.py
+            backend/data_pipeline.py
+            backend/train_model.py
+            backend/monte_carlo.py
+            backend/scoring_engine.py
+            backend/validation.py
+            backend/incremental_trainer.py
+            backend/requirements.txt
+            backend/.env.example
+            frontend/package.json
+            frontend/package-lock.json
+            frontend/index.html
+            frontend/vite.config.js
+            frontend/src/App.jsx
+            frontend/src/main.jsx
+            frontend/src/api.js
+            frontend/.env.example
+            .github/workflows/ci.yml
+          )
+          missing=0
+          for f in "${files[@]}"; do
+            if [ ! -f "$f" ]; then
+              echo "MISSING: $f"
+              missing=1
+            else
+              echo "OK $f"
+            fi
+          done
+          if [ "$missing" -eq 1 ]; then
+            echo "::error::Critical files are missing"
+            exit 1
+          fi

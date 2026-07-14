@@ -40,7 +40,7 @@ export default function App() {
               FPL
             </div>
             <span className="text-base font-bold text-white hidden sm:block">
-              FPL AI Predictor
+              ML FPL Predictor
             </span>
           </div>
 
